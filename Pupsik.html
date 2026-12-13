@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пупсику</title>
+<meta name="claude:search" content="Романтичний лист-анімація з червоною ниткою для телефона. Нитка розв’язується із сувою, пише «Пупсику» на темно-бордовому тлі та складається в серце.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d050b;--bg2:#3a0c18;--thread:#ff3b62;--glow:#ff1f52;--paper:#e3c59a;--ink:#fbeef0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);overscroll-behavior:none}
+body{background:radial-gradient(circle at 50% 45%,var(--bg2),var(--bg) 70%);overflow:hidden}
+button{all:unset;display:block;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:-6px}
+svg{display:block;width:100%;height:100%;overflow:visible}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media (orientation:portrait){.c{font-size:22px}}
+.t{fill:none;stroke:var(--thread);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--glow))}
+text{fill:var(--ink);text-anchor:middle}
+.c{font:italic 500 24px "Cormorant Garamond",serif;transition:opacity 2.5s}
+</style>
+</head>
+<body>
+<button id="go" aria-label="Відкрити листа">
+<svg viewBox="10 0 380 600">
+  <g id="scroll">
+    <rect x="65" y="282" width="270" height="36" rx="16" fill="var(--paper)"/>
+    <path d="M80 291H320M80 309H320" stroke="#000" opacity=".12"/>
+    <ellipse cx="80" cy="300" rx="8" ry="15" fill="none" stroke="#8b6b45" stroke-width="2"/>
+  </g>
+  <path id="bow" class="t" d="M420 500C330 440 230 400 205 340C190 310 190 285 200 282C215 280 210 310 198 318C195 300 140 265 135 290C130 320 185 305 200 298C215 280 260 225 272 255C282 285 225 300 200 300C205 320 240 355 215 350C195 340 195 310 190 345"/>
+  <path id="heart" class="t" d="M-20 560C70 520 170 470 200 415C150 365 85 320 85 245C85 170 180 160 200 230C220 160 315 170 315 245C315 320 250 365 200 415C230 470 330 520 420 540"/>
+  <path id="name" class="t" d="M440 430C360 390 300 470 220 425C150 385 195 340 232 372C268 405 150 470 80 420C30 385 -60 385 -20 352C0 352 24 330 46 330L64 264C76 256 92 269 108 261L96 318C93 334 108 332 120 298C114 314 110 330 123 330C136 330 143 310 148 297L133 350C126 374 108 374 114 360C122 344 148 338 158 320L167 297L158 330C163 314 172 297 182 297C193 297 184 315 182 323C179 334 190 333 198 320C204 306 214 295 223 297C230 299 226 307 221 303C217 296 205 301 201 313C197 327 206 332 216 330C227 327 236 314 245 297C241 312 234 330 246 330C256 330 264 312 269 297C266 312 260 330 270 330C280 330 287 314 293 297L284 330C288 316 296 298 306 297C316 297 305 313 292 314C305 314 298 330 308 330C317 330 323 315 328 298C324 314 320 330 332 330C344 330 350 312 355 297L340 350C334 374 316 374 322 360C330 344 356 336 372 320C386 308 402 302 420 305"/>
+  <text id="c1" class="c" x="200" y="190" opacity="0">Моя ниточка завжди веде до тебе.</text>
+  <text id="c2" class="c" x="200" y="125" opacity="0">І воно б’ється лише для тебе.</text>
+  <text id="hint" class="c" x="200" y="400">торкнись, щоб розв’язати</text>
+</svg>
+</button>
+<script>
+const $=id=>document.getElementById(id);
+const bow=$('bow'),heart=$('heart'),name=$('name');
+let run=0,busy=false;
+const still=false;
+function dash(p,v){const L=p.getTotalLength();p.style.strokeDasharray=L+' '+L;p.style.strokeDashoffset=L*(1-v);p.style.visibility=v<=0?'hidden':'visible'}
+function tween(ms,fn,lin){const id=run;return new Promise(res=>{let s;const f=t=>{if(id!==run)return;s??=t;const k=still?1:Math.min(1,(t-s)/ms);fn(lin?k:k<.5?2*k*k:1-(-2*k+2)**2/2);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+function seg(a,b){name.style.strokeDasharray=`0 ${a} ${Math.max(0,b-a)} 9999`;name.style.strokeDashoffset=0;name.style.visibility='visible'}
+function reset(){run++;dash(bow,1);dash(heart,0);dash(name,0);
+  for(const e of [$('scroll'),bow,heart,name])e.style.opacity=1;
+  $('c1').style.opacity=$('c2').style.opacity=0;$('hint').style.opacity=1}
+function spark(x,y){if(still||Math.random()>.35)return;
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',Math.random()*1.6+.4);c.setAttribute('fill','#ffd1da');
+  document.querySelector('svg').append(c);
+  c.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translate(${Math.random()*40-20}px,${Math.random()*30}px)`}],900).onfinish=()=>c.remove()}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function play(){
+  busy=true;$('hint').style.opacity=0;
+  for(;;){
+    await tween(1800,k=>dash(bow,1-k));
+    await tween(500,k=>$('scroll').style.opacity=1-k);
+    const L=name.getTotalLength(),pre=document.createElementNS('http://www.w3.org/2000/svg','path');
+    pre.setAttribute('d',name.getAttribute('d').split('-20 352')[0]+'-20 352');
+    const C=pre.getTotalLength(),tail=260;
+    const move=h=>{seg(Math.min(C,Math.max(0,h-tail)),h);const q=name.getPointAtLength(h);spark(q.x,q.y)};
+    await tween(5000,k=>move(C*k),true);
+    await tween(14000,k=>move(C+(L-C)*k),true);
+    await tween(700,k=>seg(Math.min(C,C-tail+tail*k),L));
+    $('c1').style.opacity=1;
+    await wait(3200);
+    $('c1').style.opacity=0;
+    const h=tween(3500,k=>dash(heart,k));
+    await tween(2500,k=>{const a=C+(L-C)*k;seg(a,L);const q=name.getPointAtLength(a);spark(q.x,q.y)});
+    name.style.visibility='hidden';
+    await h;
+    $('c2').style.opacity=1;
+    await tween(6000,k=>{const t=k*6%1,z=1+(still?0:.035*Math.sin(Math.PI*Math.min(1,t*2)));
+      heart.setAttribute('transform',`translate(200 300) scale(${z}) translate(-200 -300)`)});
+    $('c2').style.opacity=0;
+    await tween(1600,k=>dash(heart,1-k));
+    await tween(500,k=>$('scroll').style.opacity=k);
+    await tween(1200,k=>dash(bow,k));
+    dash(name,0);heart.style.opacity=1;
+    await wait(900);
+  }
+}
+$('go').onclick=()=>{if(!busy)play()};
+reset();
+setTimeout(()=>{if(!busy)play()},1200);
+</script>
+</body>
+</html>
